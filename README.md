@@ -3,7 +3,7 @@
 EV3RTアプリケーションをAthrill上で実行し、Godotの走行体シミュレータと
 VDEV MMAPでセンサー値・モーター値を交換するための統合プロジェクト。
 
-<img width="320" height="180" alt="image" src="https://github.com/user-attachments/assets/d4ee454c-d4b7-4b0e-8789-adedd0ba4c68" />
+<a href="https://youtu.be/DyehFg6uKNM"><img width="320" height="180" alt="image" src="https://github.com/user-attachments/assets/d4ee454c-d4b7-4b0e-8789-adedd0ba4c68" /></a>
 
 制御ロジックと状態機械はEV3RT/Athrill上のCコードで実行する。
 Godotは走行体、コース、壁、センサー、VDEVアダプターを担当するため、

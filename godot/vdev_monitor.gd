@@ -32,7 +32,8 @@ var robot_angle := 0.0
 const PIXELS_PER_CM := 5.0
 const MM_PER_PIXEL := 10.0 / PIXELS_PER_CM
 
-const MOTOR_SPEED_SCALE := 1.5
+# power 20で10.5cm/s。実機の周回時間に合わせた値（docs/physical_model.md）。
+const MOTOR_SPEED_SCALE := 2.625
 
 const BODY_LENGTH := 23.0 * PIXELS_PER_CM
 const BODY_WIDTH := 18.0 * PIXELS_PER_CM

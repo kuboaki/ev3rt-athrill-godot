@@ -251,6 +251,10 @@ const WHEEL_DISTANCE := 0.118
 この配置でColorSensorPointが線上にあり、時計回りに走る。`power=20`は約
 0.06m/sとしている。
 
+> 2026-12-29追記: 実機の測定に合わせ、`MOTOR_SPEED_SCALE`を`0.00525`
+> （`power=20`で0.105m/s）へ変更し、旋回の向きも修正した。詳細は
+> [`physical_model.md`](physical_model.md)を参照。
+
 カメラ:
 
 ```text

@@ -353,11 +353,11 @@ EV3RTの50 ms周期とVDEV交換を同じ50 msに固定すると、位相によ�
 現在値:
 
 ```gdscript
-const MOTOR_SPEED_SCALE := 1.5
+const MOTOR_SPEED_SCALE := 2.625
 ```
 
-power 20で約6 cm/sに相当する。根拠は`physical_model.md`を参照する。
-単に動作を安定させるためだけに速度を下げず、実機測定値から再校正する。
+power 20で10.5 cm/sに相当する（3D版は`0.00525`）。根拠は`physical_model.md`を参照する。
+単に動作を安定させるためだけに速度を下げず、実機測定値に合わせる。
 
 ## 意図しない場所でP_WAIT_FOR_UNLOADINGになる
 

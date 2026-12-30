@@ -28,12 +28,16 @@ var motor_power_c := 0
 
 var robot_position := Vector2.ZERO
 var robot_angle := 0.0
+var left_speed := 0.0
+var right_speed := 0.0
 
 const PIXELS_PER_CM := 5.0
 const MM_PER_PIXEL := 10.0 / PIXELS_PER_CM
 
 # power 20で10.5cm/s。実機の周回時間に合わせた値（docs/physical_model.md）。
 const MOTOR_SPEED_SCALE := 2.625
+# モーターの速さが指令値へ近づく時定数（秒）。実機の振れの周期に合わせた値。
+const MOTOR_TIME_CONSTANT := 0.12
 
 const BODY_LENGTH := 23.0 * PIXELS_PER_CM
 const BODY_WIDTH := 18.0 * PIXELS_PER_CM
@@ -240,6 +244,8 @@ func write_vdev_rx() -> void:
 func reset_robot() -> void:
 	# 下側直線を左向きに走り、時計回りに外エッジを追う。
 	robot_angle = PI
+	left_speed = 0.0
+	right_speed = 0.0
 
 	var bottom_line_y := (
 		COURSE_CENTER.y
@@ -278,8 +284,14 @@ func _input(event: InputEvent) -> void:
 			print("Cargo loaded: ", cargo_loaded)
 
 func update_robot(delta: float) -> void:
-	var left_speed := float(motor_power_a) * MOTOR_SPEED_SCALE
-	var right_speed := float(motor_power_c) * MOTOR_SPEED_SCALE
+	# 指令値へ一次遅れで近づける。
+	var response := 1.0 - exp(-delta / MOTOR_TIME_CONSTANT)
+	left_speed += (
+		float(motor_power_a) * MOTOR_SPEED_SCALE - left_speed
+	) * response
+	right_speed += (
+		float(motor_power_c) * MOTOR_SPEED_SCALE - right_speed
+	) * response
 
 	var linear_speed := (left_speed + right_speed) * 0.5
 	# GodotのY軸は下向きなので、正の画面角度は右旋回。

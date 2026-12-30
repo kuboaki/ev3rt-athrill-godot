@@ -30,40 +30,47 @@ _surfaces = [{
 }]
 
 [sub_resource type="BoxMesh" id="BoxMesh_u6khj"]
-size = Vector3(0.08, 0.16, 0.005)
+size = Vector3(0.08, 0.16, 0.0046)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ctil2"]
-transparency = 1
-cull_mode = 1
 shading_mode = 0
 albedo_color = Color(0.18039216, 0.43529412, 0.47058824, 1)
-grow = true
-grow_amount = 0.003
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5lff1"]
-next_pass = SubResource("StandardMaterial3D_ctil2")
 transparency = 1
-cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.47058824, 0.73333335, 0.76862746, 0.34901962)
+albedo_color = Color(0.47058824, 0.73333335, 0.76862746, 0.3)
 
 [sub_resource type="BoxMesh" id="BoxMesh_10sj8"]
-size = Vector3(0.12, 0.17, 0.005)
+size = Vector3(0.12, 0.17, 0.0046)
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_c30fp"]
-transparency = 1
-cull_mode = 1
 shading_mode = 0
 albedo_color = Color(0.4745098, 0.3372549, 0.18431373, 1)
-grow = true
-grow_amount = 0.003
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8ukw0"]
-next_pass = SubResource("StandardMaterial3D_c30fp")
 transparency = 1
-cull_mode = 2
 shading_mode = 0
-albedo_color = Color(0.84705883, 0.6431373, 0.35686275, 0.34901962)
+albedo_color = Color(0.84705883, 0.6431373, 0.35686275, 0.3)
+
+[sub_resource type="BoxMesh" id="BoxMesh_delivery_h"]
+size = Vector3(0.08, 0.002, 0.005)
+
+[sub_resource type="BoxMesh" id="BoxMesh_delivery_v"]
+size = Vector3(0.002, 0.16, 0.005)
+
+[sub_resource type="BoxMesh" id="BoxMesh_garage_h"]
+size = Vector3(0.12, 0.002, 0.005)
+
+[sub_resource type="BoxMesh" id="BoxMesh_garage_v"]
+size = Vector3(0.002, 0.17, 0.005)
+
+[sub_resource type="Environment" id="Environment_main"]
+background_mode = 1
+background_color = Color(0.3, 0.3, 0.3, 1)
+ambient_light_source = 2
+ambient_light_color = Color(1, 1, 1, 1)
+ambient_light_energy = 0.35
 
 [node name="Main3D" type="Node3D" unique_id=993724874]
 
@@ -105,9 +112,52 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0.08, -0.129)
 mesh = SubResource("BoxMesh_u6khj")
 surface_material_override/0 = SubResource("StandardMaterial3D_5lff1")
 
+[node name="FrameTop" type="MeshInstance3D" parent="DeliveryWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.079, 0)
+mesh = SubResource("BoxMesh_delivery_h")
+surface_material_override/0 = SubResource("StandardMaterial3D_ctil2")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="DeliveryWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.079, 0)
+mesh = SubResource("BoxMesh_delivery_h")
+surface_material_override/0 = SubResource("StandardMaterial3D_ctil2")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="DeliveryWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.039, 0, 0)
+mesh = SubResource("BoxMesh_delivery_v")
+surface_material_override/0 = SubResource("StandardMaterial3D_ctil2")
+
+[node name="FrameRight" type="MeshInstance3D" parent="DeliveryWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.039, 0, 0)
+mesh = SubResource("BoxMesh_delivery_v")
+surface_material_override/0 = SubResource("StandardMaterial3D_ctil2")
+
 [node name="UltrasonicRay" type="MeshInstance3D" parent="." unique_id=922684354]
 
 [node name="GarageWall" type="MeshInstance3D" parent="." unique_id=1462533200]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.33, 0.085, 0.085)
 mesh = SubResource("BoxMesh_10sj8")
 surface_material_override/0 = SubResource("StandardMaterial3D_8ukw0")
+
+[node name="FrameTop" type="MeshInstance3D" parent="GarageWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.084, 0)
+mesh = SubResource("BoxMesh_garage_h")
+surface_material_override/0 = SubResource("StandardMaterial3D_c30fp")
+
+[node name="FrameBottom" type="MeshInstance3D" parent="GarageWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.084, 0)
+mesh = SubResource("BoxMesh_garage_h")
+surface_material_override/0 = SubResource("StandardMaterial3D_c30fp")
+
+[node name="FrameLeft" type="MeshInstance3D" parent="GarageWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.059, 0, 0)
+mesh = SubResource("BoxMesh_garage_v")
+surface_material_override/0 = SubResource("StandardMaterial3D_c30fp")
+
+[node name="FrameRight" type="MeshInstance3D" parent="GarageWall"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.059, 0, 0)
+mesh = SubResource("BoxMesh_garage_v")
+surface_material_override/0 = SubResource("StandardMaterial3D_c30fp")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_main")

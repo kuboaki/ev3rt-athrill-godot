@@ -152,10 +152,11 @@ EV3RT公式手順に基づき`timer32=true`および`etrobo_optimize=true`を
 生成された`asp`は依存リポジトリ側の
 `sdk/workspace/sample03/asp`へ配置される。
 
-既定のタイムアウトクロックは`3000000000`。変更例:
+既定のタイムアウトクロックは`12000000000`（400 MHz換算で約30秒）。
+変更例（約10分）:
 
 ```bash
-ATHRILL_TIMEOUT_CLOCKS=60000000000 \
+ATHRILL_TIMEOUT_CLOCKS=240000000000 \
   ./scripts/run_sample03.sh
 ```
 
@@ -185,7 +186,7 @@ Athrillはタイムアウト終了時にも終了コード`1`を返す。
 起動:
 
 ```bash
-ATHRILL_TIMEOUT_CLOCKS=60000000000 \
+ATHRILL_TIMEOUT_CLOCKS=240000000000 \
   ./scripts/run_sample04_stm.sh
 ```
 
@@ -300,9 +301,13 @@ patches/ev3rt-athrill-v850e2m/0002-emulate-lcd-on-console.patch
 MMAP用設定では次を有効化している。
 
 ```text
+DEVICE_CPU_FREQ              400
 DEBUG_FUNC_ENABLE_SKIP_CLOCK 1
 DEBUG_FUNC_ENABLE_SYNC_TIME  1
 ```
+
+`DEVICE_CPU_FREQ`は、`DEVICE_CONFIG_TIMER_FD`と同じ`400`にする。省略すると
+100 MHzとして実時間へ換算され、Athrillが実時間の約1/4の速さで進む。
 
 2コアのParallels VMでは、Athrillを`taskset -c 1`と`nice -n 15`で
 起動すると安定する。起動スクリプトがこの設定を行う。

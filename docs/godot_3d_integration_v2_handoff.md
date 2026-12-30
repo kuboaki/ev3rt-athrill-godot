@@ -381,7 +381,7 @@ Athrill起動例:
 
 ```bash
 cd ~/Projects/ev3rt_godot/ev3rt-athrill-godot
-ATHRILL_TIMEOUT_CLOCKS=60000000000 \
+ATHRILL_TIMEOUT_CLOCKS=240000000000 \
   ./scripts/run_sample04_stm.sh
 ```
 

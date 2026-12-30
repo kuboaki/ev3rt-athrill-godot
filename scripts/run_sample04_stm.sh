@@ -6,7 +6,7 @@ DEPS_DIR="${EV3RT_GODOT_DEPS_DIR:-$(dirname "${PROJECT_DIR}")}"
 
 ATHRILL_BIN="${DEPS_DIR}/athrill-target-v850e2m/athrill/bin/linux/athrill2"
 APP_DIR="${DEPS_DIR}/ev3rt-athrill-v850e2m/sdk/uml_seminar_ev3/sample04-01-stm"
-TIMEOUT_CLOCKS="${ATHRILL_TIMEOUT_CLOCKS:-3000000000}"
+TIMEOUT_CLOCKS="${ATHRILL_TIMEOUT_CLOCKS:-12000000000}"
 
 if [ "$(nproc)" -gt 1 ]; then
     DEFAULT_CPU=1

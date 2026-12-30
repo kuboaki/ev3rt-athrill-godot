@@ -359,6 +359,25 @@ const MOTOR_SPEED_SCALE := 2.625
 power 20で10.5 cm/sに相当する（3D版は`0.00525`）。根拠は`physical_model.md`を参照する。
 単に動作を安定させるためだけに速度を下げず、実機測定値に合わせる。
 
+### 確認4: Athrillの時計の速さ
+
+Godotを環境変数`EV3RT_TIMING_LOG=1`付きで起動すると、3D版の実行中に
+5秒ごとの集計が表示される。
+
+```text
+[timing] fps=59 frame_max=40ms athrill_speed=0.24 athrill_stall_max=68ms reaction_avg=110ms ...
+```
+
+`athrill_speed`は、Athrillの時計が実時間に対して進む速さで、約1.0が正常である。
+約0.25の場合は、`device_config_mmap_sync.txt`に次の行があるか確認する。
+
+```text
+DEVICE_CPU_FREQ			400
+```
+
+この行がないと、EV3RTの50 ms周期が実時間では約200 msになり、走行体が
+ラインを大きく行き過ぎたり、外れて旋回し続けたりする。
+
 ## 意図しない場所でP_WAIT_FOR_UNLOADINGになる
 
 ### 過去に確認した原因

@@ -37,7 +37,7 @@ const MM_PER_PIXEL := 10.0 / PIXELS_PER_CM
 # power 20で10.5cm/s。実機の周回時間に合わせた値（docs/physical_model.md）。
 const MOTOR_SPEED_SCALE := 2.625
 # モーターの速さが指令値へ近づく時定数（秒）。実機の振れの周期に合わせた値。
-const MOTOR_TIME_CONSTANT := 0.12
+const MOTOR_TIME_CONSTANT := 0.20
 
 const BODY_LENGTH := 23.0 * PIXELS_PER_CM
 const BODY_WIDTH := 18.0 * PIXELS_PER_CM

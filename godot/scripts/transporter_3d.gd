@@ -6,7 +6,7 @@ const INITIAL_YAW := PI * 0.5
 # power 20で0.105m/s。実機の周回時間に合わせた値（docs/physical_model.md）。
 const MOTOR_SPEED_SCALE := 0.00525
 # モーターの速さが指令値へ近づく時定数（秒）。実機の振れの周期に合わせた値。
-const MOTOR_TIME_CONSTANT := 0.12
+const MOTOR_TIME_CONSTANT := 0.20
 const WHEEL_DISTANCE := 0.118
 
 var motor_power_a := 0

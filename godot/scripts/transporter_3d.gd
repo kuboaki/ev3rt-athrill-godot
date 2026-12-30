@@ -9,14 +9,34 @@ const MOTOR_SPEED_SCALE := 0.00525
 const MOTOR_TIME_CONSTANT := 0.20
 const WHEEL_DISTANCE := 0.118
 
+# 車輪の回転表示。車輪と一緒に回る部品は、タイヤ、ホイール、車軸、白い目印。
+const WHEEL_RADIUS := 0.028
+const LEFT_WHEEL_PARTS: Array[String] = [
+	"41897_dat_001",
+	"56908_dat_001",
+	"55013_dat_001",
+	"41669_dat_001",
+]
+const RIGHT_WHEEL_PARTS: Array[String] = [
+	"41897_dat",
+	"56908_dat",
+	"55013_dat",
+	"41669_dat",
+]
+
 var motor_power_a := 0
 var motor_power_c := 0
 var left_speed := 0.0
 var right_speed := 0.0
 var yaw := INITIAL_YAW
 
+var left_wheel: Node3D
+var right_wheel: Node3D
+
 
 func _ready() -> void:
+	left_wheel = create_wheel("LeftWheel", LEFT_WHEEL_PARTS)
+	right_wheel = create_wheel("RightWheel", RIGHT_WHEEL_PARTS)
 	reset_robot()
 
 
@@ -30,6 +50,37 @@ func reset_robot() -> void:
 	left_speed = 0.0
 	right_speed = 0.0
 	rotation = Vector3(0.0, yaw, 0.0)
+	left_wheel.rotation.x = 0.0
+	right_wheel.rotation.x = 0.0
+
+
+# 車軸の中心に回転用のノードを作り、車輪の部品をまとめて移す。
+func create_wheel(
+	wheel_name: String,
+	part_names: Array[String]
+) -> Node3D:
+	var wheel := Node3D.new()
+	wheel.name = wheel_name
+	add_child(wheel)
+	wheel.position = Vector3(0.0, WHEEL_RADIUS, 0.0)
+
+	for part_name in part_names:
+		var part := find_child(part_name, true, false)
+		if part == null:
+			push_error("Wheel part was not found: " + part_name)
+			continue
+		part.reparent(wheel)
+
+	return wheel
+
+
+# 前進（-Z方向）するとき、車輪はX軸まわりに負の向きへ回る。
+func rotate_wheel(wheel: Node3D, distance: float) -> void:
+	wheel.rotation.x = wrapf(
+		wheel.rotation.x - distance / WHEEL_RADIUS,
+		-PI,
+		PI
+	)
 
 
 func update_robot(delta: float) -> void:
@@ -53,6 +104,9 @@ func update_robot(delta: float) -> void:
 
 	var forward := -global_transform.basis.z
 	position += forward * linear_speed * delta
+
+	rotate_wheel(left_wheel, left_speed * delta)
+	rotate_wheel(right_wheel, right_speed * delta)
 
 
 func set_motor_power(

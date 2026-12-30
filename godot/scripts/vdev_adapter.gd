@@ -73,6 +73,26 @@ const BUMPER_RIGHT_SHOULDER_OFFSET := Vector3(
 	0.02117
 )
 
+# 環境変数EV3RT_TIMING_LOG=1のときだけ、Athrillとのやりとりの遅れを表示する。
+const TIMING_LOG_INTERVAL_US := 5_000_000
+const MICON_SIMTIME_OFFSET := 8
+
+var timing_log_enabled := false
+var timing_log_start_us := 0
+var timing_log_start_micon_us := 0
+var timing_frames := 0
+var timing_last_frame_us := 0
+var timing_max_frame_us := 0
+var timing_last_micon_us := 0
+var timing_last_micon_change_us := 0
+var timing_max_micon_stall_us := 0
+var timing_expected_line := -1
+var timing_waiting := false
+var timing_wait_start_us := 0
+var timing_reaction_count := 0
+var timing_reaction_total_us := 0
+var timing_reaction_max_us := 0
+
 var ultrasonic_ray_mesh: CylinderMesh
 var ultrasonic_ray_material: StandardMaterial3D
 
@@ -122,6 +142,11 @@ func _ready() -> void:
 		
 	setup_ultrasonic_ray_visual()
 	update_cargo_visibility()
+	timing_log_enabled = OS.get_environment("EV3RT_TIMING_LOG") == "1"
+
+func _process(_delta: float) -> void:
+	if timing_log_enabled:
+		update_timing_frame()
 
 func _physics_process(_delta: float) -> void:
 	update_color_sensor()
@@ -152,6 +177,13 @@ func read_vdev_tx() -> void:
 	var power_a := data.decode_s32(POWER_A_OFFSET)
 	var power_c := data.decode_s32(POWER_C_OFFSET)
 
+	if timing_log_enabled:
+		update_timing_exchange(
+			data.decode_u64(MICON_SIMTIME_OFFSET),
+			power_a,
+			power_c
+		)
+
 	if transporter != null:
 		transporter.set_motor_power(power_a, power_c)
 
@@ -168,6 +200,99 @@ func read_vdev_tx() -> void:
 		last_power_a = power_a
 		last_power_c = power_c
 		
+# 描画の間隔を記録し、一定時間ごとに集計を表示する。
+func update_timing_frame() -> void:
+	var now := Time.get_ticks_usec()
+	if timing_last_frame_us > 0:
+		timing_max_frame_us = maxi(
+			timing_max_frame_us,
+			now - timing_last_frame_us
+		)
+	timing_last_frame_us = now
+	timing_frames += 1
+
+	if timing_log_start_us == 0:
+		reset_timing_log(now)
+		return
+
+	var elapsed := now - timing_log_start_us
+	if elapsed < TIMING_LOG_INTERVAL_US:
+		return
+
+	var reaction_average := 0.0
+	if timing_reaction_count > 0:
+		reaction_average = (
+			timing_reaction_total_us / 1000.0 / timing_reaction_count
+		)
+
+	print(
+		"[timing] fps=%.0f frame_max=%.0fms athrill_speed=%.2f "
+		% [
+			timing_frames * 1_000_000.0 / elapsed,
+			timing_max_frame_us / 1000.0,
+			float(timing_last_micon_us - timing_log_start_micon_us)
+				/ elapsed,
+		]
+		+ "athrill_stall_max=%.0fms reaction_avg=%.0fms reaction_max=%.0fms n=%d"
+		% [
+			timing_max_micon_stall_us / 1000.0,
+			reaction_average,
+			timing_reaction_max_us / 1000.0,
+			timing_reaction_count,
+		]
+	)
+	reset_timing_log(now)
+
+
+func reset_timing_log(now: int) -> void:
+	timing_log_start_us = now
+	timing_log_start_micon_us = timing_last_micon_us
+	timing_frames = 0
+	timing_max_frame_us = 0
+	timing_max_micon_stall_us = 0
+	timing_reaction_count = 0
+	timing_reaction_total_us = 0
+	timing_reaction_max_us = 0
+
+
+# Athrillの時計が止まった時間と、反射値が変わってからモーターの指令が
+# 変わるまでの時間を記録する。
+func update_timing_exchange(
+	micon_us: int,
+	power_a: int,
+	power_c: int
+) -> void:
+	var now := Time.get_ticks_usec()
+	if timing_last_micon_change_us > 0:
+		timing_max_micon_stall_us = maxi(
+			timing_max_micon_stall_us,
+			now - timing_last_micon_change_us
+		)
+	if micon_us != timing_last_micon_us:
+		timing_last_micon_us = micon_us
+		timing_last_micon_change_us = now
+
+	var running := (power_a != 0) != (power_c != 0)
+	var line := 1 if reflect_value == REFLECT_ON_LINE else 0
+	if not running:
+		timing_waiting = false
+		timing_expected_line = line
+		return
+
+	if line != timing_expected_line:
+		timing_expected_line = line
+		timing_waiting = true
+		timing_wait_start_us = now
+
+	# ライン上なら左を止め、ライン外なら右を止める。
+	if timing_waiting and (power_a == 0) == (line == 1):
+		var reaction := now - timing_wait_start_us
+		timing_waiting = false
+		timing_reaction_count += 1
+		timing_reaction_total_us += reaction
+		timing_reaction_max_us = maxi(timing_reaction_max_us, reaction)
+
+
 func sensor_file_offset(index: int) -> int:
 	return BODY_OFFSET + SENSOR_OFFSET + index * 4
 

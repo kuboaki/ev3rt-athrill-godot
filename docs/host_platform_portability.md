@@ -2,6 +2,9 @@
 
 更新日: 2026-08-14
 
+> この文書はAthrill2を前提にしている。Athrill3を踏まえた進め方は
+> [`next_steps.md`](next_steps.md)を参照する。
+
 ## 目的
 
 `ev3rt-athrill-godot`を、現在動作確認済みのUbuntu ARM64以外のホストでも

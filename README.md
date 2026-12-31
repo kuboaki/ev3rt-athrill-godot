@@ -424,6 +424,7 @@ pgrep -a -f Godot_v4.7.1
 - [`docs/vdev_protocol.md`](docs/vdev_protocol.md)
 - [`docs/godot_3d_integration_v2_handoff.md`](docs/godot_3d_integration_v2_handoff.md)
 - [`docs/host_platform_portability.md`](docs/host_platform_portability.md)
+- [`docs/next_steps.md`](docs/next_steps.md)
 
 ホストプラットフォームの追加対応については、
 [`docs/host_platform_portability.md`](docs/host_platform_portability.md)に、
@@ -438,6 +439,16 @@ GodotのGDScriptは、走行体、荷物、ワールド、センサー表現、V
 
 ## 既知の制約と今後の作業
 
+`godot-3d-integration-v6`で一区切りとした。大きな積み残しは次の2つで、
+新しいプロジェクトとして取り組む予定である。
+
+1. Athrill3に対応する（現在の版はAthrill2を使用）
+2. macOS、Windows、Ubuntu x86_64（Intel/AMD）に対応する
+
+調べた内容と進め方の案は[`docs/next_steps.md`](docs/next_steps.md)にある。
+
+現在の版に残っている小さな作業:
+
 - power 20以外のpower値と実機速度の対応を測定する
 - カラーセンサーの点判定を実際の検出領域へ拡張する
 - 超音波センサーの中心レイ1本を必要に応じて検出角付き領域へ拡張する
@@ -445,6 +456,4 @@ GodotのGDScriptは、走行体、荷物、ワールド、センサー表現、V
 - 走行体を組み立てた状態の総重量と、重心の高さを測定する
 - 必要に応じて3D版の画面へセンサー値を表示する
 - Athrillの再起動を含む完全リセット手順を、将来ランチャーへ統合する
-- Ubuntu x86_64環境で構築・実行を検証する
-- macOSおよびWindowsへのホスト移植範囲を調査する
 - 完全な荷物運搬シーケンスの自動回帰試験を追加する

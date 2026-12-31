@@ -13,10 +13,12 @@ const TOUCH_1_INDEX := 30
 var rx_path := ""
 const CARRIER_ON_RATIO := 0.5
 
+# 荷物が荷台にあるかどうか。cargo_controller.gdが切り替える。
 var cargo_loaded := false
+# Athrillの時計（マイクロ秒）。止まっているかどうかの判定に使う。
+var micon_simtime := 0
 
 @export var transporter: Node3D
-@export var cargo: Node3D
 
 var tx_path := ""
 var last_power_a := 999
@@ -147,7 +149,6 @@ func _ready() -> void:
 		push_error("GarageWall was not assigned")
 		
 	setup_ultrasonic_ray_visual()
-	update_cargo_visibility()
 	timing_log_enabled = OS.get_environment("EV3RT_TIMING_LOG") == "1"
 
 func _process(_delta: float) -> void:
@@ -186,9 +187,10 @@ func read_vdev_tx() -> void:
 	var power_a := data.decode_s32(POWER_A_OFFSET)
 	var power_c := data.decode_s32(POWER_C_OFFSET)
 
+	micon_simtime = data.decode_u64(MICON_SIMTIME_OFFSET)
 	if timing_log_enabled:
 		update_timing_exchange(
-			data.decode_u64(MICON_SIMTIME_OFFSET),
+			micon_simtime,
 			power_a,
 			power_c
 		)
@@ -338,22 +340,6 @@ func write_vdev_rx() -> void:
 	file.flush()
 	file.close()
 	
-func _unhandled_input(event: InputEvent) -> void:
-	if not (
-		event is InputEventKey
-		and event.pressed
-		and not event.echo
-	):
-		return
-
-	if (
-		event.keycode == KEY_L
-		or event.physical_keycode == KEY_L
-	):
-		cargo_loaded = not cargo_loaded
-		update_cargo_visibility()
-		print("Cargo loaded: ", cargo_loaded)
-
 func build_course_points() -> void:
 	course_points.clear()
 
@@ -640,11 +626,6 @@ func bumper_penetration(
 func bumper_outline_point(offset: Vector3) -> Vector2:
 	var point_3d := bumper_point.to_global(offset)
 	return Vector2(point_3d.x, point_3d.z)
-
-func update_cargo_visibility() -> void:
-	if cargo != null:
-		cargo.visible = cargo_loaded
-
 
 # 荷台が荷物の重さで半分以上傾いたら、タッチセンサーをONにする。
 # 荷台の自重で押される分は遊びなので、ONにしない。

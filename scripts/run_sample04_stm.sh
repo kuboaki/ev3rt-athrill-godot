@@ -45,10 +45,15 @@ echo "Starting Athrill on host CPU ${HOST_CPU}"
 echo "Timeout clocks: ${TIMEOUT_CLOCKS}"
 echo "Press Ctrl-C to stop."
 
-exec taskset -c "${HOST_CPU}" nice -n 15 \
+# 状態名などの出力を、Godotの画面表示用にファイルへも残す。
+CONSOLE_LOG="athrill_console.log"
+: > "${CONSOLE_LOG}"
+
+exec stdbuf -oL taskset -c "${HOST_CPU}" nice -n 15 \
     "${ATHRILL_BIN}" \
     -c1 \
     -t"${TIMEOUT_CLOCKS}" \
     -mmemory_mmap.txt \
     -ddevice_config_mmap_sync.txt \
-    asp
+    asp \
+    > >(exec tee -i -a "${CONSOLE_LOG}")

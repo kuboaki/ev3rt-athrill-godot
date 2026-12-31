@@ -5,6 +5,9 @@
 [ext_resource type="Script" uid="uid://ddlj3nceexfqd" path="res://scripts/course_line_3d.gd" id="2_kvye0"]
 [ext_resource type="PackedScene" uid="uid://bjjiqmma667hl" path="res://assets/cuboid_godot.glb" id="3_ctil2"]
 [ext_resource type="Script" uid="uid://dlkf3j8rkrk7k" path="res://scripts/vdev_adapter.gd" id="4_qgfr0"]
+[ext_resource type="Script" uid="uid://d4hl7e1lwp7wd" path="res://scripts/athrill_state.gd" id="5_state"]
+[ext_resource type="Script" uid="uid://cesalpgcem7sm" path="res://scripts/cargo_controller.gd" id="6_cargo"]
+[ext_resource type="Script" uid="uid://eduvbgsq31g0" path="res://scripts/hud_3d.gd" id="7_hud"]
 
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_10sj8"]
 
@@ -99,10 +102,9 @@ mesh = SubResource("PlaneMesh_u6khj")
 mesh = SubResource("ArrayMesh_g6ul3")
 script = ExtResource("2_kvye0")
 
-[node name="VdevAdapter" type="Node" parent="." unique_id=1718807040 node_paths=PackedStringArray("transporter", "cargo", "delivery_wall", "ultrasonic_ray", "garage_wall")]
+[node name="VdevAdapter" type="Node" parent="." unique_id=1718807040 node_paths=PackedStringArray("transporter", "delivery_wall", "ultrasonic_ray", "garage_wall")]
 script = ExtResource("4_qgfr0")
 transporter = NodePath("../Transporter")
-cargo = NodePath("../Transporter/CargoAnchor/Cargo")
 delivery_wall = NodePath("../DeliveryWall")
 ultrasonic_ray = NodePath("../UltrasonicRay")
 garage_wall = NodePath("../GarageWall")
@@ -161,3 +163,19 @@ surface_material_override/0 = SubResource("StandardMaterial3D_c30fp")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_main")
+
+[node name="AthrillState" type="Node" parent="."]
+script = ExtResource("5_state")
+
+[node name="CargoController" type="Node3D" parent="." node_paths=PackedStringArray("transporter", "cargo", "vdev_adapter", "athrill_state")]
+script = ExtResource("6_cargo")
+transporter = NodePath("../Transporter")
+cargo = NodePath("../Transporter/CargoAnchor/Cargo")
+vdev_adapter = NodePath("../VdevAdapter")
+athrill_state = NodePath("../AthrillState")
+
+[node name="Hud" type="CanvasLayer" parent="." node_paths=PackedStringArray("vdev_adapter", "athrill_state", "cargo_controller")]
+script = ExtResource("7_hud")
+vdev_adapter = NodePath("../VdevAdapter")
+athrill_state = NodePath("../AthrillState")
+cargo_controller = NodePath("../CargoController")

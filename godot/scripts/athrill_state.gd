@@ -18,6 +18,21 @@ const STATE_NAMES: Array[String] = [
 	"P_ARRIVED",
 ]
 
+# 荷物を載せる・下ろす操作と、最初の位置へ戻す操作を受け付ける状態。
+# 空文字は、状態を読み取れない場合。
+const LOAD_STATES: Array[String] = [
+	"",
+	"P_WAIT_FOR_LOADING",
+	"P_TIMEDOUT",
+	"P_CARGO_SHIFTING",
+]
+const UNLOAD_STATES: Array[String] = [
+	"",
+	"P_TRANSPORTING",
+	"P_WAIT_FOR_UNLOADING",
+]
+const RESET_STATES: Array[String] = ["", "P_ARRIVED"]
+
 var current_state := ""
 var console_path := ""
 var read_position := 0
@@ -41,6 +56,18 @@ func _process(delta: float) -> void:
 		return
 	poll_elapsed = 0.0
 	read_console()
+
+
+func accepts_load() -> bool:
+	return current_state in LOAD_STATES
+
+
+func accepts_unload() -> bool:
+	return current_state in UNLOAD_STATES
+
+
+func accepts_reset() -> bool:
+	return current_state in RESET_STATES
 
 
 func read_console() -> void:

@@ -6,21 +6,6 @@ extends Node3D
 
 enum Place { GROUND, MOVING, CARRIER }
 
-# 荷物を載せる・下ろす操作と、最初の位置へ戻す操作を受け付ける状態。
-# 空文字は、状態を読み取れない場合。
-const LOAD_STATES: Array[String] = [
-	"",
-	"P_WAIT_FOR_LOADING",
-	"P_TIMEDOUT",
-	"P_CARGO_SHIFTING",
-]
-const UNLOAD_STATES: Array[String] = [
-	"",
-	"P_TRANSPORTING",
-	"P_WAIT_FOR_UNLOADING",
-]
-const RESET_STATES: Array[String] = ["", "P_ARRIVED"]
-
 # 荷物を置く場所。どちらもコースの内側で、走行体の通り道から外れている。
 const LOADING_POSITION := Vector3(0.0, 0.003, 0.100)
 const DELIVERY_POSITION := Vector3(-0.040, 0.003, -0.090)
@@ -77,21 +62,15 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func can_load() -> bool:
-	return (
-		place == Place.GROUND
-		and athrill_state.current_state in LOAD_STATES
-	)
+	return place == Place.GROUND and athrill_state.accepts_load()
 
 
 func can_unload() -> bool:
-	return (
-		place == Place.CARRIER
-		and athrill_state.current_state in UNLOAD_STATES
-	)
+	return place == Place.CARRIER and athrill_state.accepts_unload()
 
 
 func can_reset() -> bool:
-	return athrill_state.current_state in RESET_STATES
+	return athrill_state.accepts_reset()
 
 
 # 走行体を最初の位置へ、荷物を積み込み場所へ戻す。

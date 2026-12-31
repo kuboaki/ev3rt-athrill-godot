@@ -1,6 +1,7 @@
 extends CanvasLayer
 
 # EV3RTの状態と、そのとき使える操作キーを画面に表示する。
+# 2D版（Main.tscn）と3D版（Main3D.tscn）の両方で使う。
 
 const STOPPED_AFTER := 1.5
 const STATE_DESCRIPTIONS := {

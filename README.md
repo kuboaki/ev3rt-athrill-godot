@@ -248,8 +248,15 @@ Godotプロジェクトには2D版と3D版の両方を保持している。
 - `godot/scripts/course_line_3d.gd`
 - `godot/scripts/vdev_adapter.gd`
 - `godot/scripts/cargo_controller.gd`
-- `godot/scripts/athrill_state.gd`
-- `godot/scripts/hud_3d.gd`
+- `godot/scripts/athrill_state.gd`（2D版と共通）
+- `godot/scripts/hud_3d.gd`（2D版と共通）
+
+2D版の主要ファイル:
+
+- `godot/vdev_monitor.gd`
+- `godot/scripts/cargo_controller_2d.gd`
+- `godot/assets/robot_top_empty.png`、`godot/assets/cargo_top.png`
+  （荷物の載った元画像`robot_top.png`を、走行体と荷物に分けたもの）
 
 Godot 4の`<asset>.import`にはUIDなどのインポート情報が含まれるため、
 `.godot/`キャッシュとは異なりGit管理する。
@@ -259,12 +266,12 @@ Godot 4の`<asset>.import`にはUIDなどのインポート情報が含まれる
 | 操作 | 動作 |
 |---|---|
 | `L` | 荷物の積載・荷下ろしを切り替える |
-| `Space` | Godot側の車体位置と姿勢だけを初期位置へ戻す |
+| `Space` | Godot側の走行体と荷物を最初の位置へ戻す |
 
-3D版では、荷物は積み込み場所（黄色の目印）、荷台、配達先（水色の目印）の間を
+操作は2D版と3D版で同じである。荷物は積み込み場所（黄色の目印）、荷台、配達先（水色の目印）の間を
 移動する。運搬中に下ろすと、荷ずれとして走行体のすぐ後ろに置かれる。
 
-3D版のキーは、EV3RTの状態に合わせて使えるときだけ画面左下に表示される。
+キーは、EV3RTの状態に合わせて使えるときだけ画面左下に表示される。
 
 | 操作 | 受け付ける状態 |
 |---|---|
@@ -272,15 +279,14 @@ Godot 4の`<asset>.import`にはUIDなどのインポート情報が含まれる
 | `L`（下ろす） | `P_TRANSPORTING`、`P_WAIT_FOR_UNLOADING` |
 | `Space`（最初の位置へ戻す） | `P_ARRIVED` |
 
-Athrillを起動し直すと、3D版の走行体と荷物は自動で最初の位置へ戻る。
+Athrillを起動し直すと、走行体と荷物は自動で最初の位置へ戻る。
 状態を読み取れない場合は、どの操作も受け付ける。
 
-3D版の画面左上には、EV3RTアプリの状態名が表示される。状態名は、
+画面左上には、EV3RTアプリの状態名が表示される。状態名は、
 `run_sample04_stm.sh`がAthrillの出力を保存する`athrill_console.log`から読み取る。
 このスクリプトを使わずにAthrillを起動した場合は「状態不明」と表示される。
 
-完全に最初から繰り返す場合は、Godotの位置を戻すだけでなく、Athrillを
-停止して再起動する。`Space`はEV3RTカーネル、アプリ状態、タイマーを
+完全に最初から繰り返す場合は、Athrillを停止して再起動する。`Space`はEV3RTカーネル、アプリ状態、タイマーを
 リセットしない。
 
 完全動作の操作順は次のとおり。

@@ -1,7 +1,7 @@
 extends Label
 
 const ROBOT_TEXTURE: Texture2D = preload(
-	"res://assets/robot_top.png"
+	"res://assets/robot_top_empty.png"
 )
 
 var tx_path := ""
@@ -110,7 +110,13 @@ var bumper_position := Vector2.ZERO
 
 var ultrasonic_distance_mm := 5000
 var bumper_pressed := false
+# 荷物が荷台にあるかどうか。cargo_controller_2d.gdが切り替える。
 var cargo_loaded := false
+# Athrillの時計（マイクロ秒）。止まっているかどうかの判定に使う。
+var micon_simtime := 0
+var status_label: Label
+
+@export var cargo_controller: Node2D
 
 
 func _ready() -> void:
@@ -130,9 +136,13 @@ func _ready() -> void:
 	reset_robot()
 	update_line_sensor()
 	update_environment_sensors()
-	add_theme_font_size_override("font_size", 24)
 	position = Vector2(30, 30)
-	text = "Waiting for VDEV data..."
+	# 左上の状態表示と重ならないように、通信の内容はその下へ表示する。
+	status_label = Label.new()
+	status_label.position = Vector2(-14, 88)
+	status_label.add_theme_font_size_override("font_size", 20)
+	add_child(status_label)
+	status_label.text = "Waiting for VDEV data..."
 
 func _physics_process(delta: float) -> void:
 	update_robot(delta)
@@ -152,30 +162,30 @@ func _physics_process(delta: float) -> void:
 
 func read_vdev_tx() -> void:
 	if not FileAccess.file_exists(tx_path):
-		text = "VDEV file not found:\n" + tx_path
+		status_label.text = "VDEV file not found:\n" + tx_path
 		return
 
 	var file := FileAccess.open(tx_path, FileAccess.READ)
 
 	if file == null:
-		text = "Cannot open VDEV file"
+		status_label.text = "Cannot open VDEV file"
 		return
 
 	var data := file.get_buffer(64)
 	file.close()
 
 	if data.size() < 48:
-		text = "VDEV data is too short: %d bytes" % data.size()
+		status_label.text = "VDEV data is too short: %d bytes" % data.size()
 		return
 
 	var magic := data.slice(0, 4).get_string_from_ascii()
 
 	if magic != "ETTX":
-		text = "Invalid TX magic: %s" % magic
+		status_label.text = "Invalid TX magic: %s" % magic
 		return
 
 	var version := data.decode_u32(4)
-	var micon_simtime := data.decode_u64(8)
+	micon_simtime = data.decode_u64(8)
 	var unity_simtime := data.decode_u64(16)
 	var power_a := data.decode_s32(POWER_A_OFFSET)
 	var power_c := data.decode_s32(POWER_C_OFFSET)
@@ -190,12 +200,12 @@ func read_vdev_tx() -> void:
 		last_power_a = power_a
 		last_power_c = power_c
 
-	text = (
+	status_label.text = (
 		"VDEV connected\n"
 		+ "REFLECT input: %d\n" % reflect_value
 		+ "ULTRASONIC: %d mm\n" % ultrasonic_distance_mm
 		+ "BUMPER: %s\n" % bumper_pressed
-		+ "CARGO LOADED: %s (L key)\n" % cargo_loaded
+		+ "CARGO LOADED: %s\n" % cargo_loaded
 		+ "version: %d\n" % version
 		+ "micon_simtime: %d\n" % micon_simtime
 		+ "unity_simtime: %d\n" % unity_simtime
@@ -267,21 +277,6 @@ func reset_robot() -> void:
 		- forward * COLOR_SENSOR_FORWARD_OFFSET
 		- right * COLOR_SENSOR_RIGHT_OFFSET
 	)
-
-func _input(event: InputEvent) -> void:
-	if not (
-		event is InputEventKey
-		and event.pressed
-		and not event.echo
-	):
-		return
-
-	match event.keycode:
-		KEY_SPACE:
-			reset_robot()
-		KEY_L:
-			cargo_loaded = not cargo_loaded
-			print("Cargo loaded: ", cargo_loaded)
 
 func update_robot(delta: float) -> void:
 	# 指令値へ一次遅れで近づける。
@@ -439,6 +434,15 @@ func update_environment_sensors() -> void:
 
 
 func _draw() -> void:
+	draw_pad(
+		cargo_controller.loading_position(),
+		cargo_controller.LOADING_COLOR
+	)
+	draw_pad(
+		cargo_controller.delivery_position(),
+		cargo_controller.DELIVERY_COLOR
+	)
+
 	# A1用紙の角丸矩形コース
 	if course_points.size() >= 2:
 		draw_polyline(
@@ -479,15 +483,8 @@ func _draw() -> void:
 		false
 	)
 
-	# 荷物と進行方向の補助表示は走行体座標で描画する。
+	# 進行方向の補助表示は走行体座標で描画する。
 	draw_set_transform(robot_position, robot_angle)
-
-	if cargo_loaded:
-		draw_rect(
-			Rect2(-10, -10, 20, 20),
-			Color(0.95, 0.65, 0.15),
-			true
-		)
 
 	draw_line(
 		Vector2.ZERO,
@@ -528,3 +525,9 @@ func _draw() -> void:
 		if bumper_pressed
 		else Color(0.6, 0.6, 0.6)
 	)
+
+
+# 荷物を置く場所の目印を描く。
+func draw_pad(center: Vector2, color: Color) -> void:
+	var pad_size: Vector2 = cargo_controller.PAD_SIZE
+	draw_rect(Rect2(center - pad_size * 0.5, pad_size), color)

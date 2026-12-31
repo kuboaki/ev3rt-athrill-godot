@@ -1,8 +1,26 @@
 [gd_scene format=3 uid="uid://cbwh77xikn0ft"]
 
 [ext_resource type="Script" uid="uid://ltldmr80vhnt" path="res://vdev_monitor.gd" id="1_glv2v"]
+[ext_resource type="Script" uid="uid://d4hl7e1lwp7wd" path="res://scripts/athrill_state.gd" id="2_state"]
+[ext_resource type="Script" uid="uid://bt6arfnyclpvp" path="res://scripts/cargo_controller_2d.gd" id="3_cargo"]
+[ext_resource type="Script" uid="uid://eduvbgsq31g0" path="res://scripts/hud_3d.gd" id="4_hud"]
 
-[node name="label" type="Label" unique_id=1318728644]
+[node name="label" type="Label" unique_id=1318728644 node_paths=PackedStringArray("cargo_controller")]
 offset_right = 40.0
 offset_bottom = 23.0
 script = ExtResource("1_glv2v")
+cargo_controller = NodePath("CargoController")
+
+[node name="AthrillState" type="Node" parent="."]
+script = ExtResource("2_state")
+
+[node name="CargoController" type="Node2D" parent="." node_paths=PackedStringArray("monitor", "athrill_state")]
+script = ExtResource("3_cargo")
+monitor = NodePath("..")
+athrill_state = NodePath("../AthrillState")
+
+[node name="Hud" type="CanvasLayer" parent="." node_paths=PackedStringArray("vdev_adapter", "athrill_state", "cargo_controller")]
+script = ExtResource("4_hud")
+vdev_adapter = NodePath("..")
+athrill_state = NodePath("../AthrillState")
+cargo_controller = NodePath("../CargoController")

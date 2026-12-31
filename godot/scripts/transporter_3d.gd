@@ -315,13 +315,3 @@ func set_motor_power(
 ) -> void:
 	motor_power_a = power_a
 	motor_power_c = power_c
-
-
-func _unhandled_input(event: InputEvent) -> void:
-	if (
-		event is InputEventKey
-		and event.pressed
-		and not event.echo
-		and event.keycode == KEY_SPACE
-	):
-		reset_robot()

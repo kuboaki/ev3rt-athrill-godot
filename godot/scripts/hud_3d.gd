@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-# EV3RTの状態と、操作キーを画面に表示する。
+# EV3RTの状態と、そのとき使える操作キーを画面に表示する。
 
 const STOPPED_AFTER := 1.5
 const STATE_DESCRIPTIONS := {
@@ -20,7 +20,10 @@ const STATE_DESCRIPTIONS := {
 
 var state_label: Label
 var description_label: Label
+var key_panel: PanelContainer
 var load_label: Label
+var reset_label: Label
+var restart_label: Label
 var last_simtime := -1
 var simtime_unchanged := 0.0
 
@@ -32,9 +35,11 @@ func _ready() -> void:
 
 	var key_box := add_panel(Control.PRESET_BOTTOM_LEFT)
 	load_label = add_label(key_box, 18, Color.WHITE)
-	add_label(key_box, 18, Color.WHITE).text = (
-		"[Space]  走行体を最初の位置へ戻す"
-	)
+	reset_label = add_label(key_box, 18, Color.WHITE)
+	reset_label.text = "[Space]  最初の位置へ戻す"
+	restart_label = add_label(key_box, 18, Color(0.85, 0.85, 0.85))
+	restart_label.text = "もう一度運ぶには、Athrillを起動し直してください"
+	key_panel = key_box.get_parent() as PanelContainer
 
 
 func _process(delta: float) -> void:
@@ -45,7 +50,7 @@ func _process(delta: float) -> void:
 		simtime_unchanged += delta
 
 	update_state_text()
-	update_load_text()
+	update_key_text()
 
 
 func update_state_text() -> void:
@@ -61,14 +66,29 @@ func update_state_text() -> void:
 		description_label.text = STATE_DESCRIPTIONS.get(state, "")
 
 
-func update_load_text() -> void:
-	match cargo_controller.place:
-		cargo_controller.Place.GROUND:
-			load_label.text = "[L]  荷物を載せる"
-		cargo_controller.Place.CARRIER:
-			load_label.text = "[L]  荷物を下ろす"
-		_:
-			load_label.text = "[L]  荷物を移動中…"
+# 使えないキーは表示しない。
+func update_key_text() -> void:
+	load_label.visible = true
+	if cargo_controller.place == cargo_controller.Place.MOVING:
+		load_label.text = "荷物を移動中…"
+	elif cargo_controller.can_load():
+		load_label.text = "[L]  荷物を載せる"
+	elif cargo_controller.can_unload():
+		load_label.text = "[L]  荷物を下ろす"
+	else:
+		load_label.visible = false
+
+	reset_label.visible = cargo_controller.can_reset()
+	restart_label.visible = athrill_state.current_state == "P_ARRIVED"
+	key_panel.visible = (
+		load_label.visible
+		or reset_label.visible
+		or restart_label.visible
+	)
+	# 行数が変わっても、画面の下端からの位置をそろえる。
+	key_panel.set_anchors_and_offsets_preset(
+		Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 16
+	)
 
 
 func add_panel(preset: Control.LayoutPreset) -> VBoxContainer:

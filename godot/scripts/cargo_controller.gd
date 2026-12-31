@@ -1,9 +1,25 @@
 extends Node3D
 
-# 荷物の置き場所と、載せる・下ろす動きを受け持つ。
+# 荷物の置き場所、載せる・下ろす動き、操作キーを受け持つ。
+# キーは、EV3RTの状態から見て意味のあるときだけ受け付ける。
 # 荷物は、積み込み場所、荷台、配達先のどこかに必ず見えている。
 
 enum Place { GROUND, MOVING, CARRIER }
+
+# 荷物を載せる・下ろす操作と、最初の位置へ戻す操作を受け付ける状態。
+# 空文字は、状態を読み取れない場合。
+const LOAD_STATES: Array[String] = [
+	"",
+	"P_WAIT_FOR_LOADING",
+	"P_TIMEDOUT",
+	"P_CARGO_SHIFTING",
+]
+const UNLOAD_STATES: Array[String] = [
+	"",
+	"P_TRANSPORTING",
+	"P_WAIT_FOR_UNLOADING",
+]
+const RESET_STATES: Array[String] = ["", "P_ARRIVED"]
 
 # 荷物を置く場所。どちらもコースの内側で、走行体の通り道から外れている。
 const LOADING_POSITION := Vector3(0.0, 0.003, 0.100)
@@ -54,13 +70,38 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if event.keycode == KEY_L or event.physical_keycode == KEY_L:
 		toggle_cargo()
-	elif event.keycode == KEY_SPACE and place == Place.GROUND:
-		put_on_ground(LOADING_POSITION)
+	elif event.keycode == KEY_SPACE and can_reset():
+		reset_scene()
 
 
-# 荷物が地面にあれば荷台へ載せ、荷台にあれば下ろす。移動中は受け付けない。
+func can_load() -> bool:
+	return (
+		place == Place.GROUND
+		and athrill_state.current_state in LOAD_STATES
+	)
+
+
+func can_unload() -> bool:
+	return (
+		place == Place.CARRIER
+		and athrill_state.current_state in UNLOAD_STATES
+	)
+
+
+func can_reset() -> bool:
+	return athrill_state.current_state in RESET_STATES
+
+
+# 走行体を最初の位置へ、荷物を積み込み場所へ戻す。
+func reset_scene() -> void:
+	vdev_adapter.cargo_loaded = false
+	put_on_ground(LOADING_POSITION)
+	transporter.reset_robot()
+
+
+# 荷物が地面にあれば荷台へ載せ、荷台にあれば下ろす。
 func toggle_cargo() -> void:
-	if place == Place.MOVING:
+	if not (can_load() or can_unload()):
 		return
 
 	moving_to_carrier = place == Place.GROUND
@@ -146,10 +187,10 @@ func unloading_position() -> Vector3:
 	return shifted
 
 
-# Athrillを起動し直したら、地面の荷物を積み込み場所へ戻す。
+# Athrillを起動し直したら、走行体と荷物を最初の状態へ戻す。
 func on_state_changed(state: String) -> void:
-	if state == "P_INIT" and place == Place.GROUND:
-		put_on_ground(LOADING_POSITION)
+	if state == "P_INIT":
+		reset_scene()
 
 
 # 荷物を置く場所の目印を、床に描く。

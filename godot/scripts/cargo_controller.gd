@@ -24,8 +24,10 @@ const RESET_STATES: Array[String] = ["", "P_ARRIVED"]
 # 荷物を置く場所。どちらもコースの内側で、走行体の通り道から外れている。
 const LOADING_POSITION := Vector3(0.0, 0.003, 0.100)
 const DELIVERY_POSITION := Vector3(-0.040, 0.003, -0.090)
-# 運搬中に下ろしたとき（荷ずれ）は、走行体からコースの内側へ離して置く。
-const SHIFTED_DISTANCE := 0.28
+# 運搬中に下ろしたとき（荷ずれ）は、走行体のすぐ後ろに、斜めに置く。
+# 位置は走行体の座標（+Zが後方）。後端とのすき間は約2cm。
+const SHIFTED_OFFSET := Vector3(-0.020, 0.0, 0.170)
+const SHIFTED_ANGLE := deg_to_rad(25.0)
 
 # 走行体や壁に当たらない高さまで持ち上げてから、横へ動かす。
 const LIFT_HEIGHT := 0.24
@@ -51,7 +53,7 @@ func _ready() -> void:
 	cargo.visible = true
 	add_pad(LOADING_POSITION, Color(0.93, 0.75, 0.35))
 	add_pad(DELIVERY_POSITION, Color(0.55, 0.80, 0.84))
-	put_on_ground(LOADING_POSITION)
+	put_on_ground(Transform3D(Basis(), LOADING_POSITION))
 	athrill_state.state_changed.connect(on_state_changed)
 
 
@@ -95,7 +97,7 @@ func can_reset() -> bool:
 # 走行体を最初の位置へ、荷物を積み込み場所へ戻す。
 func reset_scene() -> void:
 	vdev_adapter.cargo_loaded = false
-	put_on_ground(LOADING_POSITION)
+	put_on_ground(Transform3D(Basis(), LOADING_POSITION))
 	transporter.reset_robot()
 
 
@@ -107,7 +109,7 @@ func toggle_cargo() -> void:
 	moving_to_carrier = place == Place.GROUND
 	if not moving_to_carrier:
 		vdev_adapter.cargo_loaded = false
-		ground_target = Transform3D(Basis(), unloading_position())
+		ground_target = unloading_transform()
 
 	cargo.reparent(self)
 	move_start = cargo.global_transform
@@ -131,7 +133,7 @@ func update_move(delta: float) -> void:
 			place = Place.CARRIER
 			vdev_adapter.cargo_loaded = true
 		else:
-			put_on_ground(ground_target.origin)
+			put_on_ground(ground_target)
 		return
 
 	var start_position := move_start.origin
@@ -161,30 +163,29 @@ func update_move(delta: float) -> void:
 	)
 
 
-func put_on_ground(ground_position: Vector3) -> void:
+func put_on_ground(ground_transform: Transform3D) -> void:
 	if cargo.get_parent() != self:
 		cargo.reparent(self)
-	cargo.global_transform = Transform3D(Basis(), ground_position)
+	cargo.global_transform = ground_transform
 	place = Place.GROUND
 
 
 # 下ろす場所を、EV3RTの状態から決める。
-func unloading_position() -> Vector3:
-	match athrill_state.current_state:
-		"P_WAIT_FOR_UNLOADING":
-			return DELIVERY_POSITION
-		"P_INIT", "P_WAIT_FOR_LOADING", "P_TIMEDOUT":
-			return LOADING_POSITION
+func unloading_transform() -> Transform3D:
+	if athrill_state.current_state == "P_WAIT_FOR_UNLOADING":
+		return Transform3D(Basis(), DELIVERY_POSITION)
 
 	# 状態がわからない場合は、配達先の壁の前にいるかどうかで決める。
 	var robot := transporter.global_position
 	if athrill_state.current_state.is_empty() and robot.z < -0.2:
-		return DELIVERY_POSITION
+		return Transform3D(Basis(), DELIVERY_POSITION)
 
-	var inward := Vector3(-robot.x, 0.0, -robot.z).normalized()
-	var shifted := robot + inward * SHIFTED_DISTANCE
+	var shifted := transporter.to_global(SHIFTED_OFFSET)
 	shifted.y = LOADING_POSITION.y
-	return shifted
+	return Transform3D(
+		Basis(Vector3.UP, transporter.rotation.y + SHIFTED_ANGLE),
+		shifted
+	)
 
 
 # Athrillを起動し直したら、走行体と荷物を最初の状態へ戻す。

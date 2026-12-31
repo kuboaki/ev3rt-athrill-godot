@@ -3,6 +3,13 @@
 EV3RTアプリケーションをAthrill上で実行し、Godotの走行体シミュレータと
 VDEV MMAPでセンサー値・モーター値を交換するための統合プロジェクト。
 
+新バージョンの動画（3D版） <br />
+<a href="https://youtu.be/x6cw2t6qJdA"><img width="2032" height="850" alt="image" src="https://github.com/user-attachments/assets/b8b6a3ee-9af7-48e5-ad18-34bcd8543ab1" /></a>
+
+新バージョンの動画（2D版） <br />
+<a href="https://youtu.be/Zluls7XrFzg"><img width="2032" height="850" alt="image" src="https://github.com/user-attachments/assets/0c5cacde-f492-463d-8cf5-7d6fdd55bd34" /></a>
+
+旧バージョンの動画 <br />
 <a href="https://youtu.be/DyehFg6uKNM"><img width="320" height="180" alt="image" src="https://github.com/user-attachments/assets/d4ee454c-d4b7-4b0e-8789-adedd0ba4c68" /></a>
 
 制御ロジックと状態機械はEV3RT/Athrill上のCコードで実行する。

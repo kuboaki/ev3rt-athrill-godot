@@ -3,18 +3,20 @@
 EV3RTアプリケーションをAthrill上で実行し、Godotの走行体シミュレータと
 VDEV MMAPでセンサー値・モーター値を交換するための統合プロジェクト。
 
-新バージョンの動画（3D版） <br />
+制御ロジックと状態機械はEV3RT/Athrill上のCコードで実行する。
+Godotは走行体、荷物、コース、壁、センサー、VDEVアダプターを担当するため、
+実機とシミュレータで同じEV3RTアプリケーションコードを使用できる。
+
+## 動画
+
+現在のバージョン（3D版、`godot-3d-integration-v6`） <br />
 <a href="https://youtu.be/x6cw2t6qJdA"><img width="2032" height="850" alt="image" src="https://github.com/user-attachments/assets/b8b6a3ee-9af7-48e5-ad18-34bcd8543ab1" /></a>
 
-新バージョンの動画（2D版） <br />
+現在のバージョン（2D版、`godot-3d-integration-v6`） <br />
 <a href="https://youtu.be/Zluls7XrFzg"><img width="2032" height="850" alt="image" src="https://github.com/user-attachments/assets/0c5cacde-f492-463d-8cf5-7d6fdd55bd34" /></a>
 
-旧バージョンの動画 <br />
+以前のバージョン（`godot-3d-integration-v2`の頃） <br />
 <a href="https://youtu.be/DyehFg6uKNM"><img width="320" height="180" alt="image" src="https://github.com/user-attachments/assets/d4ee454c-d4b7-4b0e-8789-adedd0ba4c68" /></a>
-
-制御ロジックと状態機械はEV3RT/Athrill上のCコードで実行する。
-Godotは走行体、コース、壁、センサー、VDEVアダプターを担当するため、
-実機とシミュレータで同じEV3RTアプリケーションコードを使用できる。
 
 ## 現在の到達点
 
@@ -24,34 +26,55 @@ Ubuntu 24.04 ARM64上で以下を確認済み。
 - GNUV850 v14.01（GCC 4.9.2）をARM64ホスト向けにビルド
 - EV3RT sample03によるVDEV MMAP双方向通信
 - EV3RT sample04-01-stmの荷物運搬ステートマシン
-- Godot 4.7.1 ARM64版による差動二輪走行モデル
-- 実寸を基準にした車体、車輪、カラーセンサー、コースの配置
+- EV3 LCD文字列のAthrillコンソール出力
+- Godot 4.7.1 ARM64版による2D版と3D版での、完全な荷物運搬シーケンス
+
+2D版と3D版に共通:
+
+- 実寸を基準にした車体、車輪、センサー、コース、壁の配置
+- 実機の測定に合わせた走行速度、旋回の向き、モーターの応答
+  （power 20で10.5 cm/s、1周約39秒）
 - カラーセンサーによる角丸矩形コースのライントレース
 - 右向き超音波センサーによる配達先側壁の検出
 - 前方バンパーによる車庫正面壁の検出
-- EV3 LCD文字列のAthrillコンソール出力
-- 上面写真を使った走行体表示
-- Blenderモデルを変換した実寸3D走行体
-- A1コース、配達先壁、車庫壁の3D表示
-- カラー、超音波、前方バンパー、荷台タッチの3Dセンサー連携
-- Cuboid荷物の積載・荷下ろし表示
+- 積み込み場所、荷台、配達先の間での荷物の移動と、運搬中の荷ずれ
+- EV3RTの状態名と、その状態で使える操作キーの画面表示
+
+3D版のみ:
+
+- BrickLink StudioのモデルをBlenderで変換した、実寸の3D走行体と荷物
+- 走行に合わせた左右の車輪の回転
 - 台形状に近似したバンパー前面による斜め接触判定
-- 走行に合わせた左右の車輪の回転表示（3D版）
-- 荷物の有無による荷台の傾きとタッチセンサーの爪の動き（3D版）
-- 積み込み場所、荷台、配達先の間での荷物の移動（3D版）
-- EV3RTの状態名と操作キーの画面表示（3D版）
-- 壁に当たったバンパーの後退とタッチセンサーの爪の動き（3D版）
+- 壁に当たったバンパーの後退とタッチセンサーの爪の動き
+- 荷物の有無による荷台の傾きとタッチセンサーの爪の動き
 
-2D版に加え、Godot 3D版でもAthrillとの完全な荷物運搬シーケンスを確認済み。
-3D統合v2の確定基準点は次のタグである。
+## バージョン（タグ）
 
-```text
-godot-3d-integration-v2
+動作を確認した時点ごとに、Gitのタグを付けている。
+
+| タグ | 日付 | 内容 |
+|---|---|---|
+| `godot-3d-integration-v6` | 2026-12-31 | 荷物の移動、状態名とキーの表示、状態に合わせたキーの制限（2D版、3D版） |
+| `godot-3d-integration-v5` | 2026-12-31 | 車輪、バンパー、荷台の動き（3D版） |
+| `godot-3d-integration-v4` | 2026-12-30 | Athrillの実時間での動作と、モーターの応答の調整 |
+| `godot-3d-integration-v3` | 2026-12-30 | 走行速度を実機に合わせ、3D版の旋回の向きを修正 |
+| `godot-3d-integration-v2` | 2026-08-14 | 3D版に荷物とバンパーの形を追加 |
+| `godot-3d-integration-v1` | 2026-08-14 | 3D版とAthrillの最初の統合 |
+
+特定のバージョンを動かすときは、タグを指定して切り替える。
+
+```bash
+git fetch --tags
+git switch --detach godot-3d-integration-v6
 ```
 
-詳細は
+最新の状態へ戻すときは`git switch main`を実行する。
+
+`v2`時点の3D統合の記録は
 [`docs/godot_3d_integration_v2_handoff.md`](docs/godot_3d_integration_v2_handoff.md)
-を参照。
+にある。
+
+## 確認済みの動作
 
 荷物運搬シーケンスでは次の状態遷移を確認済み。
 
@@ -63,6 +86,9 @@ P_WAIT_FOR_UNLOADING
 P_RETURNING
 P_ARRIVED
 ```
+
+運搬中に荷物を下ろすと`P_CARGO_SHIFTING`へ移り、載せ直すと`P_TRANSPORTING`へ
+戻ることも確認した。
 
 配達先と車庫では、いずれも次の停止出力を確認した。
 
@@ -112,14 +138,16 @@ ev3rt_godot/
   - VDEV双方向通信の基本確認用EV3RTアプリケーション
 - `uml_seminar_ev3/sample04-01-stm/`
   - 荷物運搬ステートマシンのEV3RTアプリケーション
+- `uml_seminar_ev3/speed-test-01/`、`uml_seminar_ev3/turn-test-01/`
+  - 実機の走行速度と旋回を測るためのEV3RTアプリケーション
 - `uml_seminar_ev3/util/`
   - 演習用タイマー、LCD表示、ホーンのユーティリティ
 - `godot/`
-  - Godot側の走行体、コース、センサー、VDEVアダプター
+  - Godot側の走行体、荷物、コース、センサー、VDEVアダプター
 - `studio_model/`
   - Blender、BrickLink Studio、LDrawの走行体・Cargoモデル
 - `docs/`
-  - VDEV仕様、物理モデル、コース資料、3D統合、ホスト移植方針
+  - VDEV仕様、物理モデル、実機の測定結果、コース資料、3D統合、ホスト移植方針
 - `scripts/`
   - パッチ準備、ビルド、起動、VDEV確認スクリプト
 
@@ -275,8 +303,9 @@ Godot 4の`<asset>.import`にはUIDなどのインポート情報が含まれる
 | `L` | 荷物の積載・荷下ろしを切り替える |
 | `Space` | Godot側の走行体と荷物を最初の位置へ戻す |
 
-操作は2D版と3D版で同じである。荷物は積み込み場所（黄色の目印）、荷台、配達先（水色の目印）の間を
-移動する。運搬中に下ろすと、荷ずれとして走行体のすぐ後ろに置かれる。
+操作は2D版と3D版で同じである。荷物は積み込み場所（黄色の目印）、荷台、
+配達先（水色の目印）の間を移動する。運搬中に下ろすと、荷ずれとして
+走行体のすぐ後ろに置かれる。
 
 キーは、EV3RTの状態に合わせて使えるときだけ画面左下に表示される。
 
@@ -293,15 +322,15 @@ Athrillを起動し直すと、走行体と荷物は自動で最初の位置へ�
 `run_sample04_stm.sh`がAthrillの出力を保存する`athrill_console.log`から読み取る。
 このスクリプトを使わずにAthrillを起動した場合は「状態不明」と表示される。
 
-完全に最初から繰り返す場合は、Athrillを停止して再起動する。`Space`はEV3RTカーネル、アプリ状態、タイマーを
-リセットしない。
+完全に最初から繰り返す場合は、Athrillを停止して再起動する。`Space`は
+EV3RTカーネル、アプリ状態、タイマーをリセットしない。
 
 完全動作の操作順は次のとおり。
 
 1. Athrillを起動する。
-2. Godotのプロジェクトを実行する。
+2. Godotで2D版（`F5`）または3D版（`F6`）を実行する。
 3. 実行画面をクリックしてキーボードフォーカスを与える。
-4. `L`を押して荷物を積載する。
+4. 画面左上が`P_WAIT_FOR_LOADING`になったら、`L`を押して荷物を積載する。
 5. 配達先側壁を検出して停止するまで待つ。
 6. `L`を押して荷物を下ろす。
 7. 回送後、車庫正面壁を検出して停止することを確認する。
@@ -388,6 +417,10 @@ pgrep -a -f Godot_v4.7.1
 - [`docs/a1_course_layout.pdf`](docs/a1_course_layout.pdf)
 - [`docs/a1_course_layout.pptx`](docs/a1_course_layout.pptx)
 - [`docs/sample04_stm_behavior.png`](docs/sample04_stm_behavior.png)
+- [`docs/speed-test-01.md`](docs/speed-test-01.md)
+- [`docs/turn-test-01.md`](docs/turn-test-01.md)
+- [`docs/architecture.md`](docs/architecture.md)
+- [`docs/troubleshooting.md`](docs/troubleshooting.md)
 - [`docs/vdev_protocol.md`](docs/vdev_protocol.md)
 - [`docs/godot_3d_integration_v2_handoff.md`](docs/godot_3d_integration_v2_handoff.md)
 - [`docs/host_platform_portability.md`](docs/host_platform_portability.md)
@@ -400,7 +433,7 @@ Ubuntu x86_64、macOS、Windows/WSL2、Windowsネイティブの見通しと
 ## 制御コードの方針
 
 最終的な制御・状態機械は自動生成したCコードとしてEV3RT/Athrill上で動かす。
-GodotのGDScriptは、走行体、ワールド、センサー表現、VDEVアダプターのみを
+GodotのGDScriptは、走行体、荷物、ワールド、センサー表現、VDEVアダプターのみを
 担当する。シミュレーションを成立させるためにC側の制御ロジックを変更しない。
 
 ## 既知の制約と今後の作業
@@ -409,8 +442,9 @@ GodotのGDScriptは、走行体、ワールド、センサー表現、VDEVアダ
 - カラーセンサーの点判定を実際の検出領域へ拡張する
 - 超音波センサーの中心レイ1本を必要に応じて検出角付き領域へ拡張する
 - 必要性を評価したうえで、車体の慣性、タイヤの滑りを追加する
-- 必要に応じてGodot画面へセンサー値を表示する
-- Athrillを含む完全リセット手順を将来ランチャーへ統合する
+- 走行体を組み立てた状態の総重量と、重心の高さを測定する
+- 必要に応じて3D版の画面へセンサー値を表示する
+- Athrillの再起動を含む完全リセット手順を、将来ランチャーへ統合する
 - Ubuntu x86_64環境で構築・実行を検証する
 - macOSおよびWindowsへのホスト移植範囲を調査する
 - 完全な荷物運搬シーケンスの自動回帰試験を追加する

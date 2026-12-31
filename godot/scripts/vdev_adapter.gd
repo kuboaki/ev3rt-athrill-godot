@@ -11,6 +11,8 @@ const TOUCH_0_INDEX := 27
 const TOUCH_1_INDEX := 30
 
 var rx_path := ""
+const CARRIER_ON_RATIO := 0.5
+
 var cargo_loaded := false
 
 @export var transporter: Node3D
@@ -153,6 +155,9 @@ func _process(_delta: float) -> void:
 		update_timing_frame()
 
 func _physics_process(_delta: float) -> void:
+	if transporter != null:
+		transporter.cargo_on_carrier = cargo_loaded
+
 	update_color_sensor()
 	update_ultrasonic_sensor()
 	update_bumper_sensor()
@@ -328,7 +333,7 @@ func write_vdev_rx() -> void:
 	file.store_32(4095 if bumper_pressed else 0)
 
 	file.seek(sensor_file_offset(TOUCH_1_INDEX))
-	file.store_32(4095 if cargo_loaded else 0)
+	file.store_32(4095 if is_carrier_pressed() else 0)
 
 	file.flush()
 	file.close()
@@ -639,3 +644,12 @@ func bumper_outline_point(offset: Vector3) -> Vector2:
 func update_cargo_visibility() -> void:
 	if cargo != null:
 		cargo.visible = cargo_loaded
+
+
+# 荷台が荷物の重さで半分以上傾いたら、タッチセンサーをONにする。
+# 荷台の自重で押される分は遊びなので、ONにしない。
+func is_carrier_pressed() -> bool:
+	if transporter == null:
+		return cargo_loaded
+
+	return transporter.carrier_load_ratio() >= CARRIER_ON_RATIO

@@ -66,6 +66,47 @@ const BUMPER_SENSOR_PART := "95648_dat"
 const TOUCH_CLAW_SURFACE := 3
 const TOUCH_CLAW_TRAVEL := 0.004
 
+# 荷台の表示。前端の軸を中心に、荷物の重さで後ろ側が下がる。
+const CARRIER_HINGE_POSITION := Vector3(0.0, 0.1256, -0.0126)
+# モデルの初期姿勢（後ろ上がり10度）からの回転角。
+# 荷物なしは後ろ上がり1.4度、荷物ありは後ろ下がり1.6度になる。
+const CARRIER_EMPTY_ROTATION := deg_to_rad(8.6)
+const CARRIER_LOADED_ROTATION := deg_to_rad(11.6)
+const CARRIER_ROTATION_SPEED := deg_to_rad(20.0)
+const CARRIER_PARTS: Array[String] = [
+	"32524_dat",
+	"32524_dat_001",
+	"32526_dat_002",
+	"32526_dat_003",
+	"40490_dat_002",
+	"40490_dat_003",
+	"32271_dat_002",
+	"32271_dat_003",
+	"99773_dat",
+	"99773_dat_001",
+	"99773_dat_002",
+	"99773_dat_003",
+	"44294_dat_001",
+	"44294_dat_002",
+	"6558_dat_011",
+	"6558_dat_012",
+	"2780_dat_022",
+	"2780_dat_023",
+	"2780_dat_024",
+	"2780_dat_025",
+	"2780_dat_026",
+	"2780_dat_027",
+	"2780_dat_028",
+	"2780_dat_029",
+	"CargoAnchor",
+]
+
+# 荷台用タッチセンサーの赤い爪。荷物がなくても荷台の自重で遊びの分だけ
+# 押されていて、荷物が載るとさらに押し込まれてONになる。
+const CARRIER_SENSOR_PART := "95648_dat_001"
+const CARRIER_CLAW_EMPTY_TRAVEL := 0.0012
+const CARRIER_CLAW_LOADED_TRAVEL := 0.0027
+
 var motor_power_a := 0
 var motor_power_c := 0
 var left_speed := 0.0
@@ -76,6 +117,9 @@ var left_wheel: Node3D
 var right_wheel: Node3D
 var bumper: Node3D
 var bumper_claw: Node3D
+var carrier: Node3D
+var carrier_claw: Node3D
+var cargo_on_carrier := false
 
 
 func _ready() -> void:
@@ -90,11 +134,17 @@ func _ready() -> void:
 		"MovingBumper", BUMPER_HINGE_POSITION, BUMPER_PARTS
 	)
 	bumper_claw = split_touch_claw(BUMPER_SENSOR_PART)
+	carrier = create_pivot(
+		"MovingCarrier", CARRIER_HINGE_POSITION, CARRIER_PARTS
+	)
+	carrier_claw = split_touch_claw(CARRIER_SENSOR_PART)
+	set_carrier_rotation(CARRIER_EMPTY_ROTATION)
 	reset_robot()
 
 
 func _physics_process(delta: float) -> void:
 	update_robot(delta)
+	update_carrier(delta)
 
 
 func reset_robot() -> void:
@@ -180,6 +230,40 @@ func set_bumper_retraction(retraction: float) -> void:
 	bumper.rotation.x = -rotation_angle
 	bumper_claw.position.z = (
 		TOUCH_CLAW_TRAVEL * rotation_angle / BUMPER_MAX_ROTATION
+	)
+
+
+func set_carrier_rotation(rotation_angle: float) -> void:
+	carrier.rotation.x = rotation_angle
+	carrier_claw.position.y = -lerpf(
+		CARRIER_CLAW_EMPTY_TRAVEL,
+		CARRIER_CLAW_LOADED_TRAVEL,
+		carrier_load_ratio()
+	)
+
+
+# 荷物の有無に合わせて、荷台をなめらかに傾ける。
+func update_carrier(delta: float) -> void:
+	var target := (
+		CARRIER_LOADED_ROTATION
+		if cargo_on_carrier
+		else CARRIER_EMPTY_ROTATION
+	)
+	set_carrier_rotation(
+		move_toward(
+			carrier.rotation.x,
+			target,
+			CARRIER_ROTATION_SPEED * delta
+		)
+	)
+
+
+# 荷物なしの傾きを0、荷物ありの傾きを1とする割合。
+func carrier_load_ratio() -> float:
+	return inverse_lerp(
+		CARRIER_EMPTY_ROTATION,
+		CARRIER_LOADED_ROTATION,
+		carrier.rotation.x
 	)
 
 

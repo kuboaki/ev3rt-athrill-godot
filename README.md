@@ -7,6 +7,17 @@ VDEV MMAPでセンサー値・モーター値を交換するための統合プ�
 Godotは走行体、荷物、コース、壁、センサー、VDEVアダプターを担当するため、
 実機とシミュレータで同じEV3RTアプリケーションコードを使用できる。
 
+## 動作環境
+
+現在の版（`godot-3d-integration-v6`）を動かせることを確認した環境は、
+Ubuntu 24.04 ARM64だけである（Apple シリコンのMacでは、Parallels Desktopなどの
+仮想マシン上のUbuntuで動かせる）。
+
+macOS、Windows、Ubuntu x86_64で直接動かすことには、まだ対応していない。
+macOSのGodotでは、プロジェクトの編集と画面の確認はできるが、Athrillと
+つないだ走行はできない。今後の進め方は
+[`docs/next_steps.md`](docs/next_steps.md)を参照。
+
 ## 動画
 
 現在のバージョン（3D版、`godot-3d-integration-v6`） <br />

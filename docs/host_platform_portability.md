@@ -42,7 +42,7 @@ Godot VDEVアダプター
 - Parallels Desktop上のUbuntu 24.04 ARM64
 - Godot `4.7.1.stable.official.a13da4feb`
 - AthrillとGodot 3Dを同じUbuntu環境で実行
-- タグ`godot-3d-integration-v2`で完全シーケンスを確認
+- タグ`godot-3d-integration-v6`で完全シーケンスを確認
 
 ```text
 P_INIT
